@@ -1,0 +1,43 @@
+# VCS simulation outputs
+*.daidir/
+csrc/
+*_sim
+simv*
+*.log
+*.key
+ucli.key
+DVEfiles/
+verdiLog/
+novas.*
+
+# Waveform files
+*.vcd
+*.fsdb
+*.vpd
+
+# Synopsys DC outputs
+*.svf
+*.mr
+*.pvl
+*.syn
+alib-52/
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Temporary files
+*.tmp
+*.bak
