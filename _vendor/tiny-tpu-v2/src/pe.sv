@@ -51,10 +51,19 @@ module pe #(
         .overflow()
     );
 
+    // Debug monitor - outside always_ff to see combinational logic value
+    always @(posedge clk) begin
+        if (!rst && pe_enabled) begin
+            $display("  [PE-MONITOR] At clock edge: pe_input_in=0x%04h, weight_mux=0x%04h, mult_out=0x%04h, mac_out=0x%04h",
+                     pe_input_in, weight_mux_out, mult_out, mac_out);
+        end
+    end
+
     // Weight switching and register updates
     always_ff @(posedge clk or posedge rst) begin
         if (rst || !pe_enabled) begin
             pe_input_out <= 16'b0;
+            pe_psum_out <= 16'b0;
             weight_reg_active <= 16'b0;
             weight_reg_inactive <= 16'b0;
             pe_valid_out <= 0;
@@ -80,9 +89,12 @@ module pe #(
             if (pe_valid_in) begin
                 pe_input_out <= pe_input_in;
                 pe_psum_out <= mac_out;
+                $display("  [PE] valid_in=1, assigning psum_out <= mac_out (0x%04h)", mac_out);
             end else begin
                 pe_valid_out <= 0;
-                pe_psum_out <= 16'b0;
+                // Removed: pe_psum_out <= 16'b0;
+                // Keep psum_out value when valid_in is low
+                $display("  [PE] valid_in=0, keeping psum_out (current=0x%04h)", pe_psum_out);
             end
 
         end

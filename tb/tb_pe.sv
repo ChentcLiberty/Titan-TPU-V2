@@ -10,6 +10,20 @@ module tb_pe;
 
     initial begin clk = 0; forever #5 clk = ~clk; end
 
+    // Debug: Monitor signals every clock cycle
+    integer cycle;
+    initial cycle = 0;
+
+    always @(posedge clk) begin
+        if (!rst) begin
+            $display("[T%0d] valid_in=%b, input_in=0x%04h, weight_active=0x%04h, weight_mux=0x%04h, psum_in=0x%04h",
+                     cycle, pe_valid_in, pe_input_in, dut.weight_reg_active, dut.weight_mux_out, pe_psum_in);
+            $display("       mult_out=0x%04h, mac_out=0x%04h | psum_out=0x%04h, valid_out=%b",
+                     dut.mult_out, dut.mac_out, pe_psum_out, pe_valid_out);
+            cycle = cycle + 1;
+        end
+    end
+
     initial begin
         $display("PE Testbench Start");
         rst = 1; pe_enabled = 0;
@@ -33,11 +47,12 @@ module tb_pe;
         @(posedge clk);
 
         // MAC: 1.0 * 2.0 + 0 = 2.0
-        pe_input_in = 16'h0200;
-        pe_psum_in = 16'h0000;
-        pe_valid_in = 1;
-        @(posedge clk);
-        pe_valid_in = 0;
+        // Use non-blocking assignments to ensure proper event ordering
+        pe_input_in <= 16'h0200;
+        pe_psum_in <= 16'h0000;
+        pe_valid_in <= 1;
+        @(posedge clk);  // PE samples inputs at this clock edge
+        pe_valid_in <= 0;
         repeat(2) @(posedge clk);
 
         $display("psum_out = 0x%04h (expected 0x0200)", pe_psum_out);
